@@ -1,0 +1,89 @@
+/* 全局样式 —— 从 CIP-Net_QC_demo.html 移植，保持一致观感。
+   各模块视图会复用这里的类名：.card / .why / .interp / .stat / .pill / .note 等。 */
+
+:root {
+  --bg: #f4f6f9;
+  --panel: #fff;
+  --ink: #1f2733;
+  --muted: #697586;
+  --line: #e4e9f0;
+  --accent: #2b6cb0;
+  --accent2: #1a365d;
+  --pass: #2f9e63;
+  --watch: #c98a17;
+  --fail: #d64545;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+/* 顶部标题栏 */
+header.top { background: linear-gradient(120deg, #1a365d, #2b6cb0); color: #fff; padding: 18px 26px; }
+header.top h1 { margin: 0; font-size: 20px; font-weight: 700; }
+header.top .sub { opacity: .9; font-size: 13px; margin-top: 3px; }
+
+/* 徽章条 */
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 26px; background: #eef2f7; border-bottom: 1px solid var(--line); }
+.badge { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 5px 13px; font-size: 12.5px; color: var(--muted); }
+.badge b { color: var(--ink); }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 7px; padding: 7px 13px; font-size: 13px; cursor: pointer; font-weight: 600; }
+.btn.ghost { background: #fff; color: var(--accent); }
+
+/* 左侧导航 + 主区域 */
+.frame { display: flex; min-height: calc(100vh - 118px); }
+nav { width: 212px; flex: 0 0 212px; background: #fff; border-right: 1px solid var(--line); padding: 12px 0; }
+nav a { display: block; padding: 10px 20px; color: var(--ink); text-decoration: none; font-size: 13.5px; border-left: 3px solid transparent; cursor: pointer; }
+nav a .n { color: var(--muted); font-size: 11px; }
+nav a:hover { background: #f4f7fb; }
+nav a.active { background: #eaf1fa; border-left-color: var(--accent); font-weight: 600; color: var(--accent2); }
+nav .tag { font-size: 9.5px; text-transform: uppercase; letter-spacing: .4px; color: #9aa5b4; padding: 14px 20px 5px; }
+main { flex: 1; padding: 22px 30px; max-width: 1050px; }
+
+/* 模块内容通用块 */
+h2.mt { font-size: 19px; margin: 0 0 2px; }
+.lead { color: var(--muted); margin: 0 0 18px; font-size: 13.5px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 18px 20px; margin-bottom: 18px; }
+
+/* "为什么看这个" 说明框 */
+.why { background: #f7f9fc; border: 1px solid #e7edf5; border-left: 3px solid var(--accent); border-radius: 8px; padding: 12px 15px; font-size: 13px; color: #3d4757; margin-bottom: 16px; }
+.why b { color: var(--accent2); }
+
+/* 自动解读框（绿=通过 / 黄=警示） */
+.interp { background: #f2f9f4; border: 1px solid #d7ebdd; border-left: 3px solid var(--pass); border-radius: 8px; padding: 12px 15px; font-size: 13.2px; margin-top: 14px; }
+.interp.warn { background: #fdf7ec; border-color: #f0e2c4; border-left-color: var(--watch); }
+.interp h4 { margin: 0 0 5px; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+
+/* 统计卡片 */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.stat .v { font-size: 26px; font-weight: 700; color: var(--accent2); }
+.stat .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* 表格 */
+table { border-collapse: collapse; width: 100%; font-size: 12.8px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px; }
+
+/* pass / watch / fail 药丸标签 */
+.pill { display: inline-block; padding: 2px 9px; border-radius: 11px; font-size: 11px; font-weight: 700; }
+.pill.pass { color: #2f9e63; background: #e6f5ec; }
+.pill.watch { background: #fbf0d9; color: #a5710f; }
+.pill.fail { background: #fbe3e3; color: #d64545; }
+
+/* 提示条 / 图表容器 / 两栏 / 页脚 */
+.note { background: #eef5ff; border: 1px solid #cfe0f5; border-radius: 9px; padding: 11px 15px; font-size: 12.8px; color: #2b4c6f; margin-bottom: 16px; }
+.plot { width: 100%; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.foot { color: #9aa5b4; font-size: 11.5px; padding: 20px 30px; border-top: 1px solid var(--line); }
+code { background: #eef2f7; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+/* 占位提示（骨架阶段临时用，模块建完后删掉） */
+.todo { color: var(--muted); font-size: 13px; border: 1px dashed var(--line); border-radius: 9px; padding: 22px; text-align: center; background: #fafbfd; }
