@@ -40,9 +40,7 @@ npm run preview
 
 ## Deploy
 
-Pick whichever fits your setup:
-
-- **Static host** (GitHub Pages, Netlify, an internal web server, an S3 bucket, …): upload the
+- **Static host**: upload the
   contents of `dist/`. The build uses a **relative base path**, so it works from a subfolder
   (e.g. `https://example.org/tools/qc/`) with no extra configuration.
 - **Single file**: because the build inlines everything, `dist/index.html` also works on its own —
