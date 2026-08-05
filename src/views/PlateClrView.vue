@@ -6,11 +6,12 @@ const qc = store.qc
 
 const clrBox = ref(null)
 
-// 被标出来的样本：fail 排在 watch 前面，同级按库大小从小到大
-const sev = { fail: 0, watch: 1, pass: 2 }
+// 被标出来的样本：库大小离群的排在前面（那更可能是技术问题），同级按库大小从小到大
 const allFlags = qc.samples
     .filter(s => s.status !== 'pass')
-    .sort((a, b) => sev[a.status] - sev[b.status] || a.libsize_M - b.libsize_M)
+    .sort((a, b) =>
+        (a.libsize_status !== 'pass' ? 0 : 1) - (b.libsize_status !== 'pass' ? 0 : 1) ||
+        a.libsize_M - b.libsize_M)
 
 // 最常见的那一项，返回 [值, 个数]
 const modeOf = (arr, k) => {
@@ -81,6 +82,14 @@ onMounted(() => {
         centre is flagged. The report gives the exact plate and well.
     </div>
 
+    <div class="note">
+        <b>A large CLR distance is not automatically a problem.</b>
+        Some tissue types vary more than others. Tumour tissue, for example, is more heterogeneous than
+        normal or sun-damaged tissue, so those samples naturally sit further from their plate centre.
+        That is expected biology, not a quality issue. Read this table together with the library size,
+        and treat a flag as something to look at rather than something to remove.
+    </div>
+
     <div class="card">
         <div ref="clrBox" class="plot" style="height: 400px"></div>
     </div>
@@ -126,11 +135,13 @@ onMounted(() => {
 
     <div class="interp" :class="{ warn: onePlateBad }">
         <h4>Auto-interpretation</h4>
-        <b>{{ allFlags.length }}</b> samples are flagged.
-        <b>{{ libFlagged.length }}</b> of them have a library size that is far from the other samples on
-        the same plate. This is a technical problem.
-        <b>{{ farOnes.length }}</b> of them have a gene mix that is far from the centre of their own plate.
-        <b>{{ farTopN }}</b> of those {{ farOnes.length }} are <b>{{ farTopGroup }}</b>.
+        <b>{{ allFlags.length }}</b> samples are flagged for review.
+        <b>{{ libFlagged.length }}</b> of them are library-size <span class="pill outlier">outlier</span>s:
+        their read count is far from the other samples on the same plate, which points to a technical cause.
+        <b>{{ farOnes.length }}</b> of them have a gene mix that is far from the centre of their own plate,
+        and <b>{{ farTopN }}</b> of those {{ farOnes.length }} are <b>{{ farTopGroup }}</b>.
+        A different gene mix is often real biology rather than a fault, because some tissue types vary
+        much more than others.
         <template v-if="onePlateBad">
             <b>{{ worstPlateN }}</b> of the {{ allFlags.length }} flagged samples are on <b>{{ worstPlate }}</b>.
             That plate may have a problem.
@@ -139,5 +150,6 @@ onMounted(() => {
             The flagged samples come from all <b>{{ nPlatesFlagged }}</b> plates, so no single plate is worse
             than the others.
         </template>
+        Nothing is removed at this stage.
     </div>
 </template>

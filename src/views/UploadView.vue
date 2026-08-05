@@ -116,7 +116,7 @@ const loadExample = async () => {
         <h3 style="margin: 0 0 10px; font-size: 15px">How to use</h3>
         <p class="howto">
             Choose your three CSV files below and press <b>Compute</b>. Or press
-            <b>Load example data</b> to try it with a built-in dataset (SkinPPG, 80 samples on 5 plates).
+            <b>Automated Data Link</b> to pull in a linked dataset (currently SkinPPG, 80 samples on 5 plates).
             The first time may take up to a minute to get ready. After that it is fast.
         </p>
 
@@ -247,7 +247,7 @@ const loadExample = async () => {
         <div style="margin-top: 16px">
             <button class="btn" :disabled="!canRun || busy" @click="compute('upload')">Compute in the browser</button>
             <button class="btn ghost" style="margin-left: 8px" :disabled="busy" @click="loadExample()">
-                Load example data
+                Automated Data Link
             </button>
         </div>
 

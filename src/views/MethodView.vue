@@ -20,7 +20,7 @@ const F = {
     aitch: String.raw`d_A(\mathbf{x}_i,\mathbf{x}_j)\;=\;\big\lVert\operatorname{clr}(\mathbf{x}_i)-\operatorname{clr}(\mathbf{x}_j)\big\rVert_2\;=\;\Big[\sum_{k=1}^{D}\big(\operatorname{clr}(\mathbf{x}_i)_k-\operatorname{clr}(\mathbf{x}_j)_k\big)^{2}\Big]^{1/2}`,
     delta: String.raw`\delta \;=\; \frac{0.55}{\text{total reads}}`,
     def1: String.raw`\mathbf{x}=\operatorname{clr}(\mathbf{t})\in\mathbb{R}^{N}`,
-    def1b: String.raw`\text{sample }i\text{ fails}\iff x_i<Q_1-1.5\,\mathrm{IQR}(\mathbf{x})\ \ \text{or}\ \ x_i>Q_3+1.5\,\mathrm{IQR}(\mathbf{x})`,
+    def1b: String.raw`\text{sample }i\text{ is an outlier}\iff x_i<Q_1-1.5\,\mathrm{IQR}(\mathbf{x})\ \ \text{or}\ \ x_i>Q_3+1.5\,\mathrm{IQR}(\mathbf{x})`,
     rho: String.raw`d_{\pi,i}=\big\lVert\operatorname{clr}(\mathbf{p}_i)-\bar{c}_{\pi(i)}\big\rVert_2,
         \qquad \bar{c}_{\pi}=\frac{1}{n_\pi}\sum_{l\in\pi}\operatorname{clr}(\mathbf{p}_l)`,
     dT: String.raw`d_{\mathcal{T},i}=\big\lVert\operatorname{clr}(\mathbf{p}_i)-\bar{c}_{\mathcal{T}}\big\rVert_2,
@@ -150,6 +150,8 @@ const F = {
             The quartiles are those of <span v-html="tex('\\mathbf{x}')"></span>, the transformed vector,
             not of the raw totals. The transform is the point: without it this is an ordinary boxplot.
             The rule works in both directions, so a sample with unusually many reads is flagged too.
+            The paper calls this a quality-control failure; this tool reports it as an <b>outlier</b>,
+            because no threshold for excluding a sample has been agreed yet.
         </p>
         <p class="src">LaRoche et al. (2019), Definition 1.</p>
 

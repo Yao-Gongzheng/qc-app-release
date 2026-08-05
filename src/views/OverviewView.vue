@@ -4,8 +4,10 @@ import Plotly from 'plotly.js-dist-min'
 import { store } from '../store'
 const qc = store.qc
 
-const nFail = qc.samples.filter(s => s.status === 'fail').length
-const nWatch = qc.samples.filter(s => s.status === 'watch').length
+// 被标出来的样本，按原因分：库大小离群 / CLR 距离偏远。这一阶段两者同级，都只是提示。
+const nLibOut = qc.samples.filter(s => s.libsize_status !== 'pass').length
+const nFar = qc.samples.filter(s => s.dist_status !== 'pass').length
+const nFlagged = qc.samples.filter(s => s.status !== 'pass').length
 
 // JS 没有内置的中位数函数，自己写一个：排序后取中间；偶数个就取中间两个的平均
 const med = arr => {
@@ -19,7 +21,7 @@ const cards = [
   { label: 'Samples', value: qc.meta.n_samples },
   { label: 'Plates', value: qc.meta.plates.length },
   { label: 'Genes (filtered)', value: qc.meta.n_genes.toLocaleString() },
-  { label: 'Flagged for review', value: nWatch + nFail },
+  { label: 'Flagged for review', value: nFlagged },
 ]
 
 const compPlot = ref(null)
@@ -72,8 +74,7 @@ onMounted(() => {
           <th>Samples</th>
           <th>Median library size</th>
           <th>Median CLR dist.</th>
-          <th>Watch</th>
-          <th>Fail</th>
+          <th>Flagged</th>
         </tr>
       </thead>
       <tbody>
@@ -83,11 +84,9 @@ onMounted(() => {
           <td>{{ p.median_libsize_M }}M</td>
           <td>{{ p.median_centroid_dist }}</td>
           <td>
-            <span v-if="p.n_watch" class="pill watch">{{ p.n_watch }}</span>
-            <span v-else>0</span>
-          </td>
-          <td>
-            <span v-if="p.n_fail" class="pill fail">{{ p.n_fail }}</span>
+            <span v-if="(p.n_watch || 0) + (p.n_fail || 0)" class="pill watch">
+              {{ (p.n_watch || 0) + (p.n_fail || 0) }}
+            </span>
             <span v-else>0</span>
           </td>
         </tr>
@@ -100,13 +99,15 @@ onMounted(() => {
     <div ref="compPlot" class="plot" style="height: 300px"></div>
   </div>
 
-  <div class="interp" :class="{ warn: nFail > 0 }">
+  <div class="interp">
     <h4>Auto-interpretation</h4>
     <b>{{ qc.meta.n_samples }} samples on {{ qc.meta.plates.length }} plates.</b>
     The median library size is <b>{{ medLib.toFixed(0) }}M</b> reads.
-    {{ nFail }} sample(s) <span class="pill fail">fail</span> and
-    {{ nWatch }} sample(s) <span class="pill watch">watch</span>.
-    See the Library size and CLR pages for details.
-    In the PCA, the samples group by tissue type, not by plate.
+    <b>{{ nFlagged }}</b> sample(s) are flagged for review:
+    <b>{{ nLibOut }}</b> as a library-size <span class="pill outlier">outlier</span>,
+    and <b>{{ nFar }}</b> as <span class="pill watch">far</span> on CLR distance.
+    Nothing is removed at this stage.
+    See the Library size and CLR pages for details, and the PCA page for whether the samples
+    group by tissue type or by plate.
   </div>
 </template>

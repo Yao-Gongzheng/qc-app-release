@@ -75,9 +75,10 @@ onMounted(() => {
     Library size is the number of reads a sample gets. A sequencing run has a fixed number of reads,
     and the samples on a plate share them. If a sample gets too few reads, its numbers are not reliable.
     So we compare each sample with the other samples on the same plate.
-    Method (LaRoche et al. 2019): take the log of the library sizes, then mark a sample as
-    <b>fail</b> if it sits far from the rest (Tukey rule: more than 1.5×IQR outside the quartiles).
-    The rule is automatic. Nobody has to judge by eye.
+    Method (LaRoche et al. 2019): take the log of the library sizes, then mark a sample as an
+    <b>outlier</b> if it sits far from the rest (Tukey rule: more than 1.5×IQR outside the quartiles).
+    The rule is automatic. Nobody has to judge by eye. An outlier is a sample to look at, not a
+    sample to remove: no threshold for exclusion has been agreed yet.
   </div>
 
   <div class="note">
@@ -119,8 +120,9 @@ onMounted(() => {
   <div class="interp" :class="{ warn: libFlags.length > 0 }">
     <h4>Auto-interpretation</h4>
     <b>{{ libFlags.length }}</b> sample(s) sit far from the other samples on their own plate
-    (<span class="pill fail">fail</span>): <b>{{ libFlagList }}</b>.
-    Most of them have too few reads. The rule works in both directions, so a sample with
-    unusually many reads is flagged as well. Please check these samples before you analyse the data.
+    (<span class="pill outlier">outlier</span>): <b>{{ libFlagList }}</b>.
+    Most of them have fewer reads than the rest of their plate. The rule works in both directions,
+    so a sample with unusually many reads is flagged as well.
+    These are samples to look at before you analyse the data. None of them is removed here.
   </div>
 </template>

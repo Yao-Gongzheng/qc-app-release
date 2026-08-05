@@ -51,7 +51,7 @@ for (pl in unique(plate)) {
   idx = which(plate == pl)
   x = log(libM[idx]) - mean(log(libM[idx]))
   lo = quantile(x, 0.25) - 1.5 * IQR(x); hi = quantile(x, 0.75) + 1.5 * IQR(x)
-  libsize_status[idx] = ifelse(x < lo | x > hi, "fail", "pass")
+  libsize_status[idx] = ifelse(x < lo | x > hi, "outlier", "pass")
 }
 dist_status = character(n)
 for (pl in unique(plate)) {
@@ -59,7 +59,9 @@ for (pl in unique(plate)) {
   hi = quantile(pcd[idx], 0.75) + 1.5 * IQR(pcd[idx])
   dist_status[idx] = ifelse(pcd[idx] > hi, "watch", "pass")
 }
-sev = c(pass = 0, watch = 1, fail = 2); inv = c("pass", "watch", "fail")
+# 这一阶段不做剔除判定：库大小的 outlier 和 CLR 的 watch 同级，汇总后都是 watch。
+# （fail 这一级留着，将来定下阈值再用。）
+sev = c(pass = 0, outlier = 1, watch = 1, fail = 2); inv = c("pass", "watch", "fail")
 status = inv[pmax(sev[libsize_status], sev[dist_status]) + 1]
 
 pal_group = c("#4E79A7","#F28E2B","#59A14F","#E15759","#B07AA1","#76B7B2","#EDC948","#FF9DA7","#9C755F","#BAB0AC")
