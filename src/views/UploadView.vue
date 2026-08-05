@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { store, setQC, clearQC } from '../store'
 import { PIPELINE_R } from '../webr/pipeline'
 
@@ -45,7 +46,9 @@ const ensureWebR = () => {
     return webrReady
 }
 
-// 三个文件就位 -> 跑 R 管线 -> 存结果 -> 刷新（store 里的 setQC 负责）
+const router = useRouter()
+
+// 三个文件就位 -> 跑 R 管线 -> 存结果 -> 跳到 Overview
 const compute = async source => {
     busy.value = true
     try {
@@ -64,7 +67,10 @@ const compute = async source => {
         const jsonText = (await res.toArray())[0]
         const parsed = JSON.parse(jsonText)
         log(`done. ${parsed.meta.n_samples} samples, ${parsed.meta.plates.length} plates, ${parsed.meta.n_genes.toLocaleString()} genes. Loading the charts...`, 'ok')
-        setTimeout(() => setQC(jsonText, source), 700)
+        setTimeout(() => {
+            setQC(jsonText, source)
+            router.push('/overview')   // 算完直接进 Overview，不用手点
+        }, 700)
     } catch (e) {
         log('FAILED: ' + (e && e.message || e), 'err')
         busy.value = false

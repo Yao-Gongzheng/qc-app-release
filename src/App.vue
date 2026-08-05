@@ -1,6 +1,7 @@
 <script setup>
 import { store } from './store'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { generateReport } from './report'
 
 const hasData = computed(() => !!store.qc)
 const dataName = computed(() =>
@@ -24,6 +25,21 @@ const about = [{ to: '/method', label: 'Method & framing' }]
 function printReport() {
   window.print()
 }
+
+// 导出一份静态报告：图变成 PNG，不含任何计算逻辑，可以直接发给别人
+const busy = ref(false)
+const progress = ref('')
+async function onGenerate() {
+  busy.value = true
+  try {
+    await generateReport(msg => (progress.value = msg))
+  } catch (e) {
+    alert('Could not generate the report: ' + (e && e.message || e))
+  } finally {
+    busy.value = false
+    progress.value = ''
+  }
+}
 </script>
 
 <template>
@@ -45,7 +61,12 @@ function printReport() {
       <span class="badge">Representation: <b>CLR</b></span>
       <span class="badge">Compared: <b>within plate</b></span>
     </div>
-    <div><button class="btn" @click="printReport">Download report</button></div>
+    <div>
+      <button class="btn" :disabled="!hasData || busy" @click="onGenerate">
+        {{ busy ? (progress || 'Generating…') : 'Generate Report' }}
+      </button>
+      <button class="btn ghost" style="margin-left: 6px" @click="printReport">Print</button>
+    </div>
   </div>
 
   <div class="frame">
