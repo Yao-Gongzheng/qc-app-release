@@ -73,4 +73,63 @@ src/                 application source
   views/             one file per page
   webr/pipeline.js   the R pipeline the browser runs
   data/example.js    the built-in example dataset (compressed)
+  plugins/           optional data-source plugins -- see below
 ```
+
+## Data-source plugins
+
+The Upload page can optionally offer ways to pull the three input files from
+somewhere other than your local disk. This is a small plugin system so the
+base app has no hard dependency on any particular source:
+
+- Every subfolder of `src/plugins/` with an `index.js` is auto-discovered at
+  build time (`import.meta.glob('./plugins/*/index.js')`, used in `main.js`
+  and `src/views/UploadView.vue`) -- the core app never imports a plugin by
+  name.
+- A plugin's `index.js` exports `{ id, label, enabled, BrowserModal,
+  handleRedirect? }`. Setting `enabled: false` (or deleting the plugin's
+  directory entirely) removes it with no other file needing to change --
+  the "Load from X" button and its line in "How to use" both disappear.
+
+### CyVerse plugin (`src/plugins/cyverse/`)
+
+Lets a signed-in CyVerse user browse their Data Store and load the three CSV
+files straight into the app -- no local download/upload round-trip needed.
+It auto-detects a `qc_input/` folder produced by the companion CyVerse
+pipeline App by looking for `raw_counts.csv` / `cpm_tmm.csv` /
+`metadata.csv` and pre-assigns them.
+
+**To disable:** set `enabled: false` in `src/plugins/cyverse/index.js`, or
+delete the `src/plugins/cyverse/` directory.
+
+**To enable on a new deployment, you need:**
+
+1. A CyVerse OAuth client registered as a **public client with PKCE** (not
+   confidential -- this is a static SPA with no backend to hold a secret).
+   Ask CyVerse support to register one; they'll need:
+   - the base URL(s) you'll deploy to (e.g. `https://your-domain/your-path/dist/`)
+   - a redirect URI -- in practice the same base URL works (the app is
+     hash-routed, so the OAuth redirect lands on the base URL with a query
+     string, and the app takes it from there)
+   - confirmation it should be a **public client**, not confidential
+2. They'll give back a `client_id` (in Keycloak's `keycloak.json` adapter
+   format this is the `resource` field). Put it in
+   `src/plugins/cyverse/auth.js`:
+   ```js
+   const CLIENT_ID = 'your-client-id-here'
+   ```
+3. Redeploy. Nothing else needs configuring -- the realm, auth server, and
+   Terrain API base URL are CyVerse's fixed public endpoints, already set in
+   `auth.js` / `terrain.js`.
+
+**Requires HTTPS (or `http://localhost`).** The PKCE login flow uses
+`crypto.subtle`, which browsers only expose in a secure context. Over plain
+HTTP from anything other than `localhost`, the sign-in button will silently
+do nothing. This only affects ad hoc testing (e.g. hitting a dev server by
+its bare IP address) -- a normal HTTPS deployment is unaffected.
+
+**What it does and doesn't touch:** tokens live only in `sessionStorage`
+(cleared when the tab closes) and are never written anywhere else. "Sign
+out" in the CyVerse modal only forgets the app's own copy of the token --
+it does not log you out of CyVerse elsewhere or touch your browser's
+CyVerse SSO session/cookies.
