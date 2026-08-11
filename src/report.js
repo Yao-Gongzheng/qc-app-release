@@ -191,16 +191,23 @@ ${secs.join('\n')}
 </script>
 </body></html>`
 
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `CIP-Net_QC_report_${new Date().toISOString().slice(0, 10)}.html`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 4000)
-    return { bytes: html.length, charts: nChart }
+    const filename = `CIP-Net_QC_report_${new Date().toISOString().slice(0, 10)}.html`
+    return { html, filename, bytes: html.length, charts: nChart }
   } finally {
     await router.push(back) // 不管成没成功，都回到原来那一页
   }
+}
+
+// Saving is intentionally separate from generation above -- generateReport()
+// just builds the HTML string; where it ends up (local download, a
+// connected data-source plugin, etc.) is the caller's decision.
+export function downloadReportLocally(html, filename) {
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 4000)
 }
 
 // ---- 样式：收集页面上的 CSS，把字体内联进去 ----

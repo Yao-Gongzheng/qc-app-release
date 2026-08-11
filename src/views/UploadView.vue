@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, shallowRef, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { store, setQC, clearQC } from '../store'
 import { PIPELINE_R } from '../webr/pipeline'
@@ -47,6 +47,24 @@ const ensureWebR = () => {
 }
 
 const router = useRouter()
+
+// Optional data-source plugins (e.g. src/plugins/cyverse). Generic by
+// design -- this view never imports a specific plugin directly, it just
+// renders whatever's enabled under src/plugins/*/index.js. Removing a
+// plugin's directory (or flipping its `enabled` flag) removes its button
+// and modal here with no other changes needed.
+const pluginModules = import.meta.glob('../plugins/*/index.js', { eager: true })
+const dataSourcePlugins = Object.values(pluginModules)
+    .map(m => m.default)
+    .filter(p => p && p.enabled)
+const activePlugin = shallowRef(null)
+
+const onPluginLoaded = async ({ raw, cpm, meta }) => {
+    const source = activePlugin.value?.id || 'plugin'
+    activePlugin.value = null
+    files.value = { raw, cpm, meta }
+    await compute(source)
+}
 
 // 三个文件就位 -> 跑 R 管线 -> 存结果 -> 跳到 Overview
 const compute = async source => {
@@ -115,7 +133,12 @@ const loadExample = async () => {
     <div class="card">
         <h3 style="margin: 0 0 10px; font-size: 15px">How to use</h3>
         <p class="howto">
-            Choose your three CSV files below and press <b>Compute</b>. Or press
+            <template v-if="dataSourcePlugins.length">
+                If your files reside in <b>{{ dataSourcePlugins[0].label }}</b>, click the
+                <b>Load from {{ dataSourcePlugins[0].label }}</b> button below, or choose
+            </template>
+            <template v-else>Choose</template>
+            your three CSV files below and press <b>Compute</b>. Or press
             <b>Automated Data Link</b> to pull in a linked dataset (currently SkinPPG, 80 samples on 5 plates).
             The first time may take up to a minute to get ready. After that it is fast.
         </p>
@@ -249,12 +272,19 @@ const loadExample = async () => {
             <button class="btn ghost" style="margin-left: 8px" :disabled="busy" @click="loadExample()">
                 Automated Data Link
             </button>
+            <button v-for="p in dataSourcePlugins" :key="p.id" class="btn ghost" style="margin-left: 8px"
+                :disabled="busy" @click="activePlugin = p">
+                Load from {{ p.label }}
+            </button>
         </div>
 
         <div v-if="logLines.length" class="log">
             <div v-for="(l, i) in logLines" :key="i" :class="l.cls">+{{ l.t }}s&nbsp; {{ l.msg }}</div>
         </div>
     </div>
+
+    <component v-if="activePlugin" :is="activePlugin.BrowserModal" :visible="!!activePlugin"
+        @close="activePlugin = null" @loaded="onPluginLoaded" />
 </template>
 
 <style scoped>
