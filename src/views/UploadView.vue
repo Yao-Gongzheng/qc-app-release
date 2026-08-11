@@ -3,6 +3,8 @@ import { ref, shallowRef, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { store, setQC, clearQC } from '../store'
 import { PIPELINE_R } from '../webr/pipeline'
+// 只是内置数据的规模，几十字节。数据本身（example.js）要点了按钮才载入。
+import { EX_INFO } from '../data/example-info'
 
 // 进度日志
 const logLines = ref([])
@@ -139,7 +141,8 @@ const loadExample = async () => {
             </template>
             <template v-else>Choose</template>
             your three CSV files below and press <b>Compute</b>. Or press
-            <b>Automated Data Link</b> to pull in a linked dataset (currently SkinPPG, 80 samples on 5 plates).
+            <b>Automated Data Link</b> to pull in a linked dataset (currently {{ EX_INFO.name }},
+            {{ EX_INFO.samples }} samples on {{ EX_INFO.plates }} plates).
             The first time may take up to a minute to get ready. After that it is fast.
         </p>
 
