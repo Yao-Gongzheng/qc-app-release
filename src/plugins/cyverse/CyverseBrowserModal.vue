@@ -1,7 +1,8 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { isLoggedIn, login, logout, currentUsername } from './auth'
+import { isLoggedIn, login, logout, currentUsername, consumeLoginError } from './auth'
 import { listDirectory, readTextFile } from './terrain'
+import { loadConfig } from './config'
 
 const props = defineProps({ visible: Boolean })
 const emit = defineEmits(['close', 'loaded'])
@@ -17,7 +18,7 @@ const path = ref('')
 const entries = ref({ folders: [], files: [] })
 const selected = ref({ raw: null, cpm: null, meta: null })
 const busy = ref(false)
-const error = ref('')
+const error = ref(consumeLoginError())
 
 function signOut() {
     logout()
@@ -49,6 +50,7 @@ function toggleSelect(key, f) {
     selected.value[key] = f
 }
 
+// Returns whether the folder could be listed, so openInitial can fall back.
 async function open(p) {
     busy.value = true
     error.value = ''
@@ -59,11 +61,28 @@ async function open(p) {
         for (const key of Object.keys(EXPECTED)) {
             selected.value[key] = d.files.find(f => f.label === EXPECTED[key]) || null
         }
+        return true
     } catch (e) {
         error.value = e.message
+        return false
     } finally {
         busy.value = false
     }
+}
+
+const homeFolder = () => (username.value ? `/iplant/home/${username.value}` : '/iplant/home/shared')
+
+// Starts in the deployment's configured defaultFolder (cyverse-config.json),
+// or the user's home if none is set or it can't be opened (missing, or no
+// permission) -- in which case the reason is shown above the listing.
+async function openInitial() {
+    busy.value = true
+    const { defaultFolder } = await loadConfig()
+    busy.value = false
+    if (defaultFolder && (await open(defaultFolder))) return
+    const why = error.value
+    await open(homeFolder())
+    if (why && !error.value) error.value = `Could not open the default folder ${defaultFolder} (${why}); showing your home folder instead.`
 }
 
 function up() {
@@ -84,7 +103,7 @@ watch(
         loggedIn.value = isLoggedIn()
         username.value = currentUsername()
         if (v && loggedIn.value && !path.value) {
-            open(username.value ? `/iplant/home/${username.value}` : '/iplant/home/shared')
+            openInitial()
         }
     },
     // The parent mounts this component with v-if, so `visible` is already

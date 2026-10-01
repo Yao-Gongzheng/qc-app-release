@@ -12,6 +12,11 @@ const SS_VERIFIER = 'cyverse_pkce_verifier'
 const SS_STATE = 'cyverse_pkce_state'
 const SS_RETURN_HASH = 'cyverse_return_hash'
 const SS_TOKENS = 'cyverse_tokens'
+const SS_REOPEN = 'cyverse_reopen_browser'
+const SS_LOGIN_ERROR = 'cyverse_login_error'
+
+// Set when this page load is the return leg of a login redirect.
+let returnedFromLogin = false
 
 function redirectUri() {
     // Must exactly match what's registered with CyVerse -- strip query/hash.
@@ -53,6 +58,9 @@ export async function login() {
     sessionStorage.setItem(SS_STATE, state)
     // So we can restore whatever hash route the user was on after the redirect round-trip.
     sessionStorage.setItem(SS_RETURN_HASH, window.location.hash || '#/upload')
+    // The redirect reloads the page and closes the browser modal; this asks
+    // the core app to reopen it once we're back (see consumeReopenRequest).
+    sessionStorage.setItem(SS_REOPEN, '1')
 
     const challenge = await codeChallengeS256(verifier)
     const params = new URLSearchParams({
@@ -80,6 +88,7 @@ export async function handleRedirectCallback() {
     const code = params.get('code')
     const state = params.get('state')
     if (!code) return
+    returnedFromLogin = true
 
     const expectedState = sessionStorage.getItem(SS_STATE)
     const verifier = sessionStorage.getItem(SS_VERIFIER)
@@ -93,6 +102,7 @@ export async function handleRedirectCallback() {
 
     if (!verifier || !state || state !== expectedState) {
         console.error('CyVerse login: state mismatch or missing verifier, aborting token exchange.')
+        sessionStorage.setItem(SS_LOGIN_ERROR, 'Sign-in did not complete (state mismatch). Please try again.')
         return
     }
 
@@ -110,9 +120,29 @@ export async function handleRedirectCallback() {
     })
     if (!res.ok) {
         console.error('CyVerse login: token exchange failed', await res.text())
+        sessionStorage.setItem(SS_LOGIN_ERROR, `Sign-in failed: token exchange returned HTTP ${res.status}.`)
         return
     }
     saveTokens({ ...(await res.json()), obtained_at: Date.now() })
+}
+
+// True once, right after returning from a login redirect -- the core app
+// uses it to reopen the browser modal the user was in before signing in.
+export function consumeReopenRequest() {
+    // Only honoured on the actual return from CyVerse, so a sign-in the user
+    // backed out of doesn't pop the modal open on some later visit.
+    const v = sessionStorage.getItem(SS_REOPEN)
+    sessionStorage.removeItem(SS_REOPEN)
+    const reopen = !!v && returnedFromLogin
+    returnedFromLogin = false
+    return reopen
+}
+
+// Error from the last redirect callback, if any (read once, then cleared).
+export function consumeLoginError() {
+    const v = sessionStorage.getItem(SS_LOGIN_ERROR)
+    sessionStorage.removeItem(SS_LOGIN_ERROR)
+    return v || ''
 }
 
 async function refresh() {

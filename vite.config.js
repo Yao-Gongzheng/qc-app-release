@@ -11,5 +11,9 @@ export default defineConfig({
     chunkSizeWarningLimit: 6000,
     // 字体也内联，否则 HTML 还是会去外面找 KaTeX 的 .woff2，双击照样白屏。
     assetsInlineLimit: 100_000_000,
+    // Don't wipe dist/ on rebuild: deployments keep a hand-edited
+    // cyverse-config.json there (see README). The single-file build only
+    // writes index.html + public/ files, so nothing stale accumulates.
+    emptyOutDir: false,
   },
 })

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, shallowRef, computed } from 'vue'
+import { ref, shallowRef, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { store, setQC, clearQC } from '../store'
 import { PIPELINE_R } from '../webr/pipeline'
@@ -59,7 +59,16 @@ const pluginModules = import.meta.glob('../plugins/*/index.js', { eager: true })
 const dataSourcePlugins = Object.values(pluginModules)
     .map(m => m.default)
     .filter(p => p && p.enabled)
-const activePlugin = shallowRef(null)
+// Coming back from a plugin's login redirect: reopen its modal so the user
+// lands where they were (signed in, file browser showing).
+const activePlugin = shallowRef(dataSourcePlugins.find(p => p.shouldReopen && p.shouldReopen()) || null)
+
+// "Signed in as ..." per plugin. Re-read whenever a modal closes, since
+// signing out happens inside the modal.
+const readStatus = () => Object.fromEntries(dataSourcePlugins.map(p =>
+    [p.id, p.isConnected && p.isConnected() ? (p.connectedAs && p.connectedAs()) || 'signed in' : null]))
+const pluginStatus = ref(readStatus())
+watch(activePlugin, () => { pluginStatus.value = readStatus() })
 
 const onPluginLoaded = async ({ raw, cpm, meta }) => {
     const source = activePlugin.value?.id || 'plugin'
@@ -279,6 +288,9 @@ const loadExample = async () => {
                 :disabled="busy" @click="activePlugin = p">
                 Load from {{ p.label }}
             </button>
+            <span v-for="p in dataSourcePlugins" :key="p.id + '-status'" class="plugin-status">
+                <template v-if="pluginStatus[p.id]">Signed in to {{ p.label }} as <b>{{ pluginStatus[p.id] }}</b></template>
+            </span>
         </div>
 
         <div v-if="logLines.length" class="log">
@@ -291,6 +303,12 @@ const loadExample = async () => {
 </template>
 
 <style scoped>
+.plugin-status {
+    margin-left: 10px;
+    font-size: 12px;
+    color: #2f9e63;
+}
+
 .howto {
     font-size: 13px;
     color: #3d4757;

@@ -2,7 +2,7 @@
 // see UploadView.vue's plugin discovery via import.meta.glob('../plugins/*/index.js').
 // To disable this plugin: flip `enabled` to false, or delete this directory.
 import CyverseBrowserModal from './CyverseBrowserModal.vue'
-import { handleRedirectCallback, isLoggedIn, currentUsername } from './auth'
+import { handleRedirectCallback, isLoggedIn, currentUsername, consumeReopenRequest } from './auth'
 import { uploadFile } from './terrain'
 
 export default {
@@ -18,6 +18,11 @@ export default {
     // Lets the core app offer "save to <plugin.label>" only when it's
     // actually meaningful (signed in) and possible (saveFile implemented).
     isConnected: isLoggedIn,
+    // Who's signed in, for the core app's "Signed in as ..." note.
+    connectedAs: currentUsername,
+    // True once after a login redirect, so the core app can reopen
+    // BrowserModal instead of dropping the user back on the bare page.
+    shouldReopen: consumeReopenRequest,
     // (filename, blob) => Promise -- saves into the signed-in user's
     // CyVerse home folder.
     saveFile: async (filename, blob) => {

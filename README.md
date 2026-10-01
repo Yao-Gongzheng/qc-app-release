@@ -122,6 +122,22 @@ delete the `src/plugins/cyverse/` directory.
    Terrain API base URL are CyVerse's fixed public endpoints, already set in
    `auth.js` / `terrain.js`.
 
+**Starting folder (optional, no rebuild needed).** By default the file
+picker opens in the signed-in user's home folder. To open somewhere else
+first, put a `cyverse-config.json` next to the built `index.html` (i.e. in
+`dist/`). The build ships a template, `dist/cyverse-config.example.json`:
+```sh
+cp dist/cyverse-config.example.json dist/cyverse-config.json
+```
+```json
+{ "defaultFolder": "/iplant/home/shared/SkinPPG/cyverse_app" }
+```
+The file is read when the page loads (not baked into the build), so edits
+take effect on the next page reload. Rebuilding doesn't delete it (`emptyOutDir: false` in
+`vite.config.js`). If the folder doesn't exist or the user can't read it,
+the picker says so and falls back to their home folder. With no file (or
+when `index.html` is opened directly from disk), it behaves as before.
+
 **Requires HTTPS (or `http://localhost`).** The PKCE login flow uses
 `crypto.subtle`, which browsers only expose in a secure context. Over plain
 HTTP from anything other than `localhost`, the sign-in button will silently
