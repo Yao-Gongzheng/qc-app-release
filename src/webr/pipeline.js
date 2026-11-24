@@ -65,7 +65,11 @@ sev = c(pass = 0, outlier = 1, watch = 1, fail = 2); inv = c("pass", "watch", "f
 status = inv[pmax(sev[libsize_status], sev[dist_status]) + 1]
 
 pal_group = c("#4E79A7","#F28E2B","#59A14F","#E15759","#B07AA1","#76B7B2","#EDC948","#FF9DA7","#9C755F","#BAB0AC")
-pal_plate = c("#56B4E9","#009E73","#E69F00","#54278F","#993404","#CC79A7","#636363","#A50F15")
+# 板的配色。前 6 个不动（Plate1-6 从 8 月起一直是这些颜色）。第 8 个原来是 #A50F15，
+# 在红绿色盲模拟下和第 5 个 #993404 几乎一样（CIEDE2000 只有 1.2），9 块板时两者会同时出现，
+# 所以换成 #9922FF，再补第 9 个 #BB6600。9 色里最近的一对仍是原来就有的 Plate1/Plate6
+# （正常视觉和两种红绿色盲模拟下 CIEDE2000 都 >= 14）。板多于 9 块时循环取用。
+pal_plate = c("#56B4E9","#009E73","#E69F00","#54278F","#993404","#CC79A7","#636363","#9922FF","#BB6600")
 groups = sort(unique(group)); plates = sort(unique(plate))
 group_colors = as.list(setNames(pal_group[(seq_along(groups) - 1) %% length(pal_group) + 1], groups))
 plate_colors = as.list(setNames(pal_plate[(seq_along(plates) - 1) %% length(pal_plate) + 1], plates))

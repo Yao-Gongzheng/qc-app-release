@@ -11,7 +11,11 @@ const pcaPlate = ref(null)
 const basis = ref('cpm')
 
 // 每块板一个记号形状。这样按组织类型着色时，板的信息也没丢。
-const PLATE_SYM = { Plate1: 'square', Plate2: 'circle', Plate3: 'triangle-up', Plate4: 'diamond', Plate5: 'star' }
+// 按板在 meta.plates 里的顺序分配，所以板名不叫 Plate1-5、或者多于 5 块板时也各有各的形状。
+// 前五个和原来 Plate1-5 的形状一样；多于 12 块板时循环使用。
+const SYMBOLS = ['square', 'circle', 'triangle-up', 'diamond', 'star', 'cross',
+    'x', 'triangle-down', 'pentagon', 'hexagon', 'hourglass', 'bowtie']
+const PLATE_SYM = Object.fromEntries(qc.meta.plates.map((p, i) => [p, SYMBOLS[i % SYMBOLS.length]]))
 
 const ve = computed(() => (basis.value === 'cpm' ? qc.var_explained_cpm : qc.var_explained_clr))
 const xy = s => (basis.value === 'cpm' ? [s.pc1, s.pc2] : [s.pc1_clr, s.pc2_clr])
